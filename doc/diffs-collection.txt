@@ -9,8 +9,8 @@ INSTALLATION                                *diffs-collection-installation*
 
 Requires Neovim 0.12+ and Git. Install these repositories:
 
-    https://github.com/barrettruth/diffs.nvim
-    https://github.com/barrettruth/diffs-collection.nvim
+    https://forge.barrettruth.com/barrettruth/diffs.nvim
+    https://forge.barrettruth.com/barrettruth/diffs-collection.nvim
 
 Load diffs.nvim before diffs-collection.nvim. Set configuration before loading
 the plugins. This example enables all components with split repository reviews: >lua
@@ -19,8 +19,8 @@ the plugins. This example enables all components with split repository reviews: 
     vim.g.diffs_conflict = {}
 
     vim.pack.add({
-      'https://github.com/barrettruth/diffs.nvim',
-      'https://github.com/barrettruth/diffs-collection.nvim',
+      'https://forge.barrettruth.com/barrettruth/diffs.nvim',
+      'https://forge.barrettruth.com/barrettruth/diffs-collection.nvim',
     }, { load = true })
 <
 The load = true option loads the plugins immediately, in the listed order.

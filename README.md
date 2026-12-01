@@ -1,7 +1,7 @@
 # diffs-collection.nvim
 
 File comparisons, repository review, and conflict resolution for
-[diffs.nvim](https://github.com/barrettruth/diffs.nvim).
+[diffs.nvim](https://forge.barrettruth.com/barrettruth/diffs.nvim).
 
 | Component | Description |
 | --- | --- |
@@ -26,8 +26,8 @@ vim.g.diffs_review = { layout = 'split' }
 vim.g.diffs_conflict = {}
 
 vim.pack.add({
-  'https://github.com/barrettruth/diffs.nvim',
-  'https://github.com/barrettruth/diffs-collection.nvim',
+  'https://forge.barrettruth.com/barrettruth/diffs.nvim',
+  'https://forge.barrettruth.com/barrettruth/diffs-collection.nvim',
 }, { load = true })
 ```
 
