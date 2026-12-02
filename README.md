@@ -34,9 +34,12 @@ vim.pack.add({
 
 Define a component's `vim.g.diffs_*` table before loading the plugin to enable it.
 
-### diffs-diff
+<details>
+<summary><h2>diffs-diff</h2></summary>
 
-[Preview](https://github.com/user-attachments/assets/cf6ee989-4f43-4593-8434-92c8fa14d610)
+![File comparison with :Diff](https://github.com/user-attachments/assets/cf6ee989-4f43-4593-8434-92c8fa14d610)
+
+</details>
 
 Compare files, buffers, and Git objects with `:Diff`. Enable with default settings:
 
@@ -49,9 +52,12 @@ vim.g.diffs_diff = {
 
 See `:help g:diffs_diff` for more information.
 
-### diffs-review
+<details>
+<summary><h2>diffs-review</h2></summary>
 
-[Preview](https://github.com/user-attachments/assets/db10fc60-8d97-48a3-9ca4-95e9bc5cb5e7)
+![Repository review with :Review](https://github.com/user-attachments/assets/db10fc60-8d97-48a3-9ca4-95e9bc5cb5e7)
+
+</details>
 
 Review repository changes with `:Review`. Enable with default settings:
 
@@ -63,9 +69,12 @@ vim.g.diffs_review = {
 
 See `:help g:diffs_review` for more information.
 
-### diffs-conflict
+<details>
+<summary><h2>diffs-conflict</h2></summary>
 
-[Preview](https://github.com/user-attachments/assets/6052c0e4-0480-4f91-ac42-b1423fde05bc)
+![Three-way conflict in the working buffer](https://github.com/user-attachments/assets/6052c0e4-0480-4f91-ac42-b1423fde05bc)
+
+</details>
 
 Highlight and resolve conflict markers in the working buffer. Enable with:
 
