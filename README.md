@@ -16,7 +16,7 @@ File comparisons, repository review, and conflict resolution for
 > **NOTE:** Initialize the `vim.g.diffs_*` tables for the components you want
 > before loading either plugin. Load `diffs.nvim` first, then `diffs-collection.nvim`.
 
-To enable all three components with `vim.pack` (Neovim 0.12+):
+For example, to enable all three components with `vim.pack` (Neovim 0.12+):
 
 ```lua
 vim.g.diffs_diff = {}
