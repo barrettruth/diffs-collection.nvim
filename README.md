@@ -32,7 +32,6 @@ vim.pack.add({
 ## Configuration
 
 Define a component's `vim.g.diffs_*` table before loading the plugin to enable it.
-No `setup()` call is needed.
 
 ### diffs-diff
 
