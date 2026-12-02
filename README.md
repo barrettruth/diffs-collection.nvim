@@ -70,12 +70,9 @@ See `:help g:diffs_conflict` for more information.
 
 ## Hunk actions
 
-Open a file with unstaged edits and run `:Diff ++layout=unified`. From the top
-of the diff, press `]c` to jump to the first hunk. Press `]c` again to skip to
-the next hunk, or use `]C` to walk through changed blocks.
-
-Use `dp` to stage and `do` to unstage. Both act on the current hunk or visual
-selection. For a replacement, select both the deleted and added lines.
+Run `:Review ++layout=unified HEAD`. From the top of the review, press `]c` to
+jump to the first hunk. Press `]c` again to skip to the next hunk, or use `]C`
+to walk through changed blocks. Use `dp`/`do` to stage/unstage.
 
 | Key | Action |
 | --- | --- |
