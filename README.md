@@ -70,18 +70,26 @@ See `:help g:diffs_conflict` for more information.
 
 ## Hunk actions
 
-In unified and stacked Git comparisons, place the cursor in a hunk:
+Open a file with unstaged edits and run `:Diff ++layout=unified`. From the top
+of the diff, press `]c` to jump to the first hunk. Press `]c` again to skip to
+the next hunk, or use `]C` to walk through the changed blocks one at a time.
+Two edits separated by unchanged lines can belong to the same hunk.
 
-| Key | Action | Where |
-| --- | --- | --- |
-| `dp` | Stage the hunk | `:Diff` against the index, or the Unstaged section of `:Review` |
-| `do` | Unstage the hunk | The Staged section of `:Review` |
+Press `dp` to stage the whole hunk. To stage just one change, select its lines
+in Visual mode first; for a replacement, include both the deleted and added
+lines. To unstage it, open `:Review ++layout=unified HEAD`, move to the change
+in the Staged section, and press `do`. Both actions refresh the view without
+changing the working file.
 
-For example, run `:Diff ++layout=unified` and press `dp` to stage the current
-hunk, which updates the Git index and refreshes the view.
+| Key | Action |
+| --- | --- |
+| `]c` / `[c` | Next / previous hunk |
+| `]C` / `[C` | Next / previous block of changed lines |
+| `dp` | Stage the current hunk or selected lines |
+| `do` | Unstage the current hunk or selected lines |
 
-Split views, `:Diff files`, and ordinary patch buffers do not have
-these mappings.
+Staging and unstaging are available in unified and stacked Git comparisons,
+not in split views, `:Diff files`, or ordinary patch buffers.
 
 See `:help diffs-collection-actions` for more information.
 
