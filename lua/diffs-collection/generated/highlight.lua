@@ -48,8 +48,9 @@ function M.hunks(bufnr)
     elseif line:match('^@@+') then
       local ft = filetype(filename, vim.b[bufnr].diffs_repo_root)
       local lang = ft and vim.treesitter.language.get_lang(ft) or nil
-      if lang and not pcall(vim.treesitter.language.add, lang) then
-        lang = nil
+      if lang then
+        local ok, loaded = pcall(vim.treesitter.language.add, lang)
+        lang = ok and loaded and lang or nil
       end
       local prefix, context = line:match('^(@@+.-@@+%s*)(.*)')
       current = {

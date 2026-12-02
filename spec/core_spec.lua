@@ -1,6 +1,17 @@
-require('spec.helpers')
+local helpers = require('spec.helpers')
 
 describe('core highlighting integration', function()
+  it('keeps the Vim filetype when a generated hunk has no parser', function()
+    local buf = helpers.create_buffer({ 'diff --git a/a.lua b/a.lua', '@@ -0,0 +1 @@', '+x=1' })
+    local loader = stub(vim.treesitter.language, 'add').returns(nil, 'No parser')
+    local hunk = require('diffs-collection.generated.highlight').hunks(buf)[1]
+    loader:revert()
+    helpers.delete_buffer(buf)
+
+    assert.are.equal('lua', hunk.ft)
+    assert.is_nil(hunk.lang)
+  end)
+
   it('highlights a split opened before any unified view', function()
     local script = vim.fn.tempname() .. '.lua'
     vim.fn.writefile(
