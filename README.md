@@ -72,24 +72,17 @@ See `:help g:diffs_conflict` for more information.
 
 Open a file with unstaged edits and run `:Diff ++layout=unified`. From the top
 of the diff, press `]c` to jump to the first hunk. Press `]c` again to skip to
-the next hunk, or use `]C` to walk through the changed blocks one at a time.
-Two edits separated by unchanged lines can belong to the same hunk.
+the next hunk, or use `]C` to walk through changed blocks.
 
-Press `dp` to stage the whole hunk. To stage just one change, select its lines
-in Visual mode first; for a replacement, include both the deleted and added
-lines. To unstage it, open `:Review ++layout=unified HEAD`, move to the change
-in the Staged section, and press `do`. Both actions refresh the view without
-changing the working file.
+Use `dp` to stage and `do` to unstage. Both act on the current hunk or visual
+selection. For a replacement, select both the deleted and added lines.
 
 | Key | Action |
 | --- | --- |
 | `]c` / `[c` | Next / previous hunk |
 | `]C` / `[C` | Next / previous block of changed lines |
-| `dp` | Stage the current hunk or selected lines |
-| `do` | Unstage the current hunk or selected lines |
-
-Staging and unstaging are available in unified and stacked Git comparisons,
-not in split views, `:Diff files`, or ordinary patch buffers.
+| `dp` | Stage the current hunk or visual selection |
+| `do` | Unstage the current hunk or visual selection |
 
 See `:help diffs-collection-actions` for more information.
 
