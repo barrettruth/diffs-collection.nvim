@@ -3,11 +3,11 @@
 File comparisons, repository review, and conflict resolution for
 [diffs.nvim](https://forge.barrettruth.com/barrettruth/diffs.nvim).
 
-| Component | Description |
-| --- | --- |
-| [diffs-diff](#diffs-diff) | File and buffer comparisons with `:Diff` |
-| [diffs-review](#diffs-review) | Repository review with `:Review` |
-| [diffs-conflict](#diffs-conflict) | Conflict highlighting and resolution |
+| Component | Description | Screenshot |
+| --- | --- | --- |
+| [diffs-diff](#diffs-diff) | File and buffer comparisons with `:Diff` | [Preview](https://github.com/user-attachments/assets/cf6ee989-4f43-4593-8434-92c8fa14d610) |
+| [diffs-review](#diffs-review) | Repository review with `:Review` | [Preview](https://github.com/user-attachments/assets/db10fc60-8d97-48a3-9ca4-95e9bc5cb5e7) |
+| [diffs-conflict](#diffs-conflict) | Conflict highlighting and resolution | [Preview](https://github.com/user-attachments/assets/6052c0e4-0480-4f91-ac42-b1423fde05bc) |
 
 <img width="1721" height="1035" alt="image" src="https://github.com/user-attachments/assets/92d0d94f-b460-4458-9f24-6c43b0bdea05" />
 
