@@ -801,7 +801,7 @@ function _G._diffs_qftf(info)
     local data = item_diffs_data(e)
     lines[#lines + 1] = data
         and data.kind == 'file'
-        and ('%s|| %s'):format(e.module or '', e.text or '')
+        and ('%s %s'):format(e.module or '', e.text or '')
       or ''
   end
   return lines
