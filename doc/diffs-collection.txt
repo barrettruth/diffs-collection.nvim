@@ -85,15 +85,41 @@ the old and new content in separate panes.
     spaces in explicit paths with a backslash.
 
 :Review [++layout=unified|stacked|split] [++nountracked] [base]  *:Review*
-    Review repository changes. A base-only review includes branch, staged,
-    unstaged, and optional untracked changes. A..B compares endpoints directly.
-    A...B compares B with the merge base. A B is a direct comparison.
+    With no arguments, review the current state against the default branch
+    from origin/HEAD. Supply a base to use another revision. Both forms
+    include branch, staged, unstaged, and untracked changes. Use ++nountracked
+    to omit untracked files.
+
+    Use A..B or A B to compare two revisions directly. Use A...B to compare
+    the merge base with B. These forms exclude untracked files.
+
+    If you defined a :Review command, rename it before loading the collection.
+    The collection preserves existing commands. To exclude untracked files
+    with a separate command, use: >vim
+        command! ReviewTracked Review ++nountracked
+<
 
 GENERATED VIEWS                              *diffs-collection-views*
 
 CTRL-L refreshes the current generated view from its comparison sources. :edit
 also refreshes it. Named files read disk content. Buffer comparisons retain the
 source buffer, including unsaved edits.
+
+Files and hunks                              *diffs-collection-lists*
+
+In unified and stacked reviews, use |:copen| to see the file list. Press <CR>
+on a quickfix entry to jump to that file in the review. Use |:cnext| and
+|:cprev| to move between files.
+
+Use |:lopen| to see the hunks for the current file. Press <CR> in the location
+list to jump to a hunk. Use |:lnext| and |:lprev| to move between hunks.
+
+A split review leaves the quickfix list unchanged. If the full review is
+hidden, press <CR> on one of its quickfix entries to select that file in the
+matching split review in the current tab. Use ]f and [f in either pane to
+change files independently of the quickfix list.
+
+Existing buffer-local <CR> mappings take precedence in both lists.
 
 HUNK ACTIONS                                *diffs-collection-actions*
 
@@ -162,7 +188,8 @@ MAPPINGS AND EVENTS                          *diffs-collection-mappings*
 <Plug>(diffs-review-select-file)     Select a review file.
 
 In generated views, q closes the view, CTRL-L refreshes it, and <CR> opens
-the source file when available. See |diffs-collection-actions| for hunk keys.
+the source file when available. See |diffs-collection-lists| for <CR> in
+quickfix and location lists. See |diffs-collection-actions| for hunk keys.
 
 In reviews, gs toggles the layout. In split reviews, ]f and ]q select the next
 file. The keys [f and [q select the previous file. Use gO to select a file
