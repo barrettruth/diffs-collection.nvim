@@ -17,6 +17,22 @@ local function child(lines)
 end
 
 describe('collection commands', function()
+  it('dispatches file and repository comparisons through separate Ex commands', function()
+    child({
+      'vim.g.diffs_diff = {}',
+      'vim.g.diffs_review = {}',
+      "vim.cmd('runtime plugin/diffs-collection.lua')",
+      "local commands = require('diffs-collection.commands')",
+      'local object, base',
+      'commands.diff = function(args) object = args[1] end',
+      'commands.review = function(spec) base = spec.base end',
+      "vim.cmd('Diff review')",
+      "assert(object == 'review' and base == nil)",
+      "vim.cmd('Review HEAD')",
+      "assert(base == 'HEAD')",
+    })
+  end)
+
   it('compares escaped file paths through Ex and reloads changed content', function()
     child({
       'vim.g.diffs_diff = {}',
@@ -50,7 +66,7 @@ describe('collection commands', function()
       "vim.cmd('runtime plugin/diffs-collection.lua')",
       "local base = vim.api.nvim_get_hl(0, { name = 'DiffsConflictBaseNr' })",
       "local theirs = vim.api.nvim_get_hl(0, { name = 'DiffsConflictTheirsNr' })",
-      "assert(base.fg == 0xd08080 and theirs.fg == 0x80a0c0)",
+      'assert(base.fg == 0xd08080 and theirs.fg == 0x80a0c0)',
       "assert(base.bg == vim.api.nvim_get_hl(0, { name = 'DiffsConflictBase' }).bg)",
     })
   end)
