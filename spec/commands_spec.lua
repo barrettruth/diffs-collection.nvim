@@ -484,31 +484,17 @@ describe('commands', function()
       )
     end)
 
-    it('routes a leading review subcommand to the review surface', function()
-      local captured = capture_dispatch('review origin/main', true)
-      assert.is_nil(captured.diff)
-      assert.are.same(
-        { args = 'origin/main', vertical = true, opts = { warn_vertical_split = true } },
-        captured.review
-      )
-    end)
-
-    it('treats a bare review subcommand as a review with no spec', function()
-      local captured = capture_dispatch('review', false)
-      assert.is_nil(captured.diff)
-      assert.are.same(
-        { args = nil, vertical = false, opts = { warn_vertical_split = false } },
-        captured.review
-      )
-    end)
-
-    it('only treats review as the subcommand when it is the first token', function()
-      local captured = capture_dispatch('++layout=split review', false)
-      assert.is_nil(captured.review)
-      assert.are.same(
-        { args = '++layout=split review', vertical = false, opts = { warn_vertical_split = false } },
-        captured.diff
-      )
+    it('treats review as a Git object in a file comparison', function()
+      for _, args in ipairs({
+        'review',
+        { 'review' },
+        { 'review', 'HEAD' },
+        '++layout=split review',
+      }) do
+        local captured = capture_dispatch(args, false)
+        assert.is_nil(captured.review)
+        assert.are.same(args, captured.diff.args)
+      end
     end)
   end)
 
@@ -633,7 +619,6 @@ describe('commands', function()
       end)
 
       assert.are.same({
-        'review',
         'files',
         '++layout=unified',
         '++layout=stacked',
@@ -646,7 +631,7 @@ describe('commands', function()
         'feature/topic',
       }, commands._test.complete_diff('', 'Diff ', #'Diff '))
 
-      assert.are.same({ 'review' }, commands._test.complete_diff('rev', 'Diff rev', #'Diff rev'))
+      assert.are.same({}, commands._test.complete_diff('rev', 'Diff rev', #'Diff rev'))
 
       assert.are.same({ 'files' }, commands._test.complete_diff('fil', 'Diff fil', #'Diff fil'))
 
@@ -661,40 +646,7 @@ describe('commands', function()
         '++layout=split',
       }, commands._test.complete_diff('++l', 'Diff ++l', #'Diff ++l'))
 
-      assert.are.same({
-        '++layout=unified',
-        '++layout=stacked',
-        '++layout=split',
-        '++nountracked',
-        'origin/main',
-        'feature/topic',
-      }, commands._test.complete_diff('', 'Diff review ', #'Diff review '))
-
-      assert.are.same(
-        {
-          '++nountracked',
-          'origin/main',
-          'feature/topic',
-        },
-        commands._test.complete_diff(
-          '',
-          'Diff review ++layout=split ',
-          #'Diff review ++layout=split '
-        )
-      )
-
-      assert.are.same(
-        { 'origin/main', 'feature/topic' },
-        commands._test.complete_diff('', 'Diff review origin/main ', #'Diff review origin/main ')
-      )
-      assert.are.same(
-        { 'origin/main', 'feature/topic' },
-        commands._test.complete_diff(
-          '',
-          'Diff review ++layout=split origin/main ',
-          #'Diff review ++layout=split origin/main '
-        )
-      )
+      assert.are.same({}, commands._test.complete_diff('', 'Diff review ', #'Diff review '))
       assert.are.same({}, commands._test.complete_diff('', 'Diff HEAD ', #'Diff HEAD '))
     end)
   end)
@@ -2860,7 +2812,7 @@ describe('commands', function()
       assert.are.same({ 'origin/main..feature/a', 'origin/main..feature/b' }, matches)
     end)
 
-    it('completes :Diff review layout options only before a review spec', function()
+    it('completes :Review layout options only before a review spec', function()
       mock_repo_root(function()
         return '/tmp/repo'
       end)
@@ -2876,34 +2828,31 @@ describe('commands', function()
         'origin/main',
         'feature/topic',
         '++topic',
-      }, commands._test.complete_diff('', 'Diff review ', #'Diff review '))
-      assert.are.same(
-        {
-          '++nountracked',
-          'origin/main',
-          'feature/topic',
-          '++topic',
-        },
-        commands._test.complete_diff(
-          '',
-          'Diff review ++layout=split ',
-          #'Diff review ++layout=split '
-        )
-      )
+      }, commands.complete_review_command('', 'Review ', #'Review '))
+      assert.are.same({
+        '++nountracked',
+        'origin/main',
+        'feature/topic',
+        '++topic',
+      }, commands.complete_review_command(
+        '',
+        'Review ++layout=split ',
+        #'Review ++layout=split '
+      ))
       assert.are.same(
         { 'origin/main', 'feature/topic', '++topic' },
-        commands._test.complete_diff('', 'Diff review origin/main ', #'Diff review origin/main ')
+        commands.complete_review_command('', 'Review origin/main ', #'Review origin/main ')
       )
       assert.are.same(
         { 'origin/main' },
-        commands._test.complete_diff('origin/', 'Diff review origin/', #'Diff review origin/')
+        commands.complete_review_command('origin/', 'Review origin/', #'Review origin/')
       )
       assert.are.same(
         { 'origin/main' },
-        commands._test.complete_diff(
+        commands.complete_review_command(
           'origin/',
-          'belowright Diff review origin/',
-          #'belowright Diff review origin/'
+          'belowright Review origin/',
+          #'belowright Review origin/'
         )
       )
       assert.are.same({
@@ -2912,13 +2861,13 @@ describe('commands', function()
         '++layout=split',
         '++nountracked',
         '++topic',
-      }, commands._test.complete_diff('++', 'Diff review ++', #'Diff review ++'))
+      }, commands.complete_review_command('++', 'Review ++', #'Review ++'))
       assert.are.same(
         { '++nountracked', '++topic' },
-        commands._test.complete_diff(
+        commands.complete_review_command(
           '++',
-          'Diff review ++layout=split ++',
-          #'Diff review ++layout=split ++'
+          'Review ++layout=split ++',
+          #'Review ++layout=split ++'
         )
       )
     end)
@@ -3483,15 +3432,14 @@ describe('commands', function()
       assert.is_true(paths['lua/unstaged.lua'])
     end)
 
-    it('warns and still opens the workspace for :vertical Diff review ++layout=split', function()
+    it('warns and still opens the workspace for :vertical Review ++layout=split', function()
       local repo_root = create_repo()
       vim.fn.writefile({ 'line 1', 'line 2 changed' }, repo_root .. '/file.txt')
       edit_file(repo_root .. '/file.txt')
       mock_runtime_attach(function() end)
       local notifications = capture_notifications()
 
-      local left_buf =
-        commands.review_command('++layout=split HEAD', true, { warn_vertical_split = true })
+      local left_buf = commands.review_command('++layout=split HEAD', true)
       track_panes(left_buf)
 
       local warned = false
