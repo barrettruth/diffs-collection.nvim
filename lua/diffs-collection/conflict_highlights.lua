@@ -20,6 +20,8 @@ function M.apply()
   local change = vim.api.nvim_get_hl(0, { name = 'DiffChange', link = false })
   local text = vim.api.nvim_get_hl(0, { name = 'DiffText', link = false })
   local added = vim.api.nvim_get_hl(0, { name = 'diffAdded', link = false })
+  local removed = vim.api.nvim_get_hl(0, { name = 'diffRemoved', link = false })
+  local delete = vim.api.nvim_get_hl(0, { name = 'DiffDelete', link = false })
   local dark = vim.o.background ~= 'light'
   local background = normal.bg or (dark and 0x1a1a1a or 0xf0f0f0)
   local config = vim.g.diffs or {}
@@ -30,6 +32,8 @@ function M.apply()
   local ours_fg = added.fg or add.fg or (dark and 0x80d080 or 0x206020)
   local theirs_fg = change.fg or text.fg or 0x80a0c0
 
+  local base_fg = text.fg or removed.fg or delete.fg or (dark and 0xd08080 or 0x802020)
+
   for name, attrs in pairs({
     DiffsConflictOurs = { bg = ours },
     DiffsConflictTheirs = { bg = theirs },
@@ -37,7 +41,7 @@ function M.apply()
     DiffsConflictMarker = { fg = 0x808080, bold = true },
     DiffsConflictOursNr = { fg = ours_fg, bg = ours },
     DiffsConflictTheirsNr = { fg = theirs_fg, bg = theirs },
-    DiffsConflictBaseNr = { fg = theirs_fg, bg = base },
+    DiffsConflictBaseNr = { fg = base_fg, bg = base },
   }) do
     attrs.default = true
     vim.api.nvim_set_hl(0, name, attrs)

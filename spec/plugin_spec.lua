@@ -41,6 +41,20 @@ describe('collection commands', function()
     })
   end)
 
+  it('uses deletion colors for base numbers when DiffText has only a background', function()
+    child({
+      'vim.g.diffs_conflict = {}',
+      "vim.api.nvim_set_hl(0, 'DiffChange', { bg = 0x565f73 })",
+      "vim.api.nvim_set_hl(0, 'DiffText', { bg = 0x52494e })",
+      "vim.api.nvim_set_hl(0, 'diffRemoved', { fg = 0xd08080 })",
+      "vim.cmd('runtime plugin/diffs-collection.lua')",
+      "local base = vim.api.nvim_get_hl(0, { name = 'DiffsConflictBaseNr' })",
+      "local theirs = vim.api.nvim_get_hl(0, { name = 'DiffsConflictTheirsNr' })",
+      "assert(base.fg == 0xd08080 and theirs.fg == 0x80a0c0)",
+      "assert(base.bg == vim.api.nvim_get_hl(0, { name = 'DiffsConflictBase' }).bg)",
+    })
+  end)
+
   it('allows review without the Diff command or conflict attachment', function()
     child({
       'vim.g.diffs_review = {}',
