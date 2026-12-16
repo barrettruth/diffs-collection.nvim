@@ -817,14 +817,12 @@ local function command_arg_tokens(arglead, cmdline, cursorpos)
 end
 
 ---@param args string[]
----@param from? integer # first argument index to scan (defaults to 1)
 ---@return { has_layout: boolean, has_untracked: boolean, has_value: boolean }
-local function args_context(args, from)
+local function args_context(args)
   local has_layout = false
   local has_untracked = false
   local has_value = false
-  for i = from or 1, #args do
-    local token = args[i]
+  for _, token in ipairs(args) do
     if token:match('^%+%+layout=') then
       has_layout = true
     elseif token == '++nountracked' then
@@ -920,17 +918,11 @@ end
 ---@return string[]
 local function complete_diff_command(arglead, cmdline, cursorpos)
   local args = command_arg_tokens(arglead, cmdline, cursorpos)
-  if args[1] == 'review' then
-    return complete_review_args(arglead, args_context(args, 2))
-  end
   if args[1] == 'files' then
     return complete_files_args(arglead)
   end
   local matches = {}
   if #args == 0 and not arglead:match('^%+%+') then
-    if starts_with('review', arglead) then
-      matches[#matches + 1] = 'review'
-    end
     if starts_with('files', arglead) then
       matches[#matches + 1] = 'files'
     end
@@ -950,16 +942,14 @@ local open_review_split
 
 ---@param args? string|string[]
 ---@param vertical? boolean
----@param opts? { warn_vertical_split?: boolean }
 ---@return integer?
-function M.review_command(args, vertical, opts)
-  opts = opts or {}
+function M.review_command(args, vertical)
   local review_config = config.get_review()
   local default_layout = review_config and review_config.layout or nil
   local parsed = review.parse_command_args(args, default_layout)
 
   if parsed.layout == 'split' then
-    if opts.warn_vertical_split then
+    if vertical then
       warn_vertical_split_ignored()
     end
     return open_review_split(parsed.spec)
@@ -980,7 +970,7 @@ end
 --- Open a review from Lua, for a caller that already knows what it wants
 --- reviewed.
 ---
---- `replace_win` is why this exists as well as `:Diff review`: a command has
+--- `replace_win` is why this exists as well as `:Review`: a command has
 --- nowhere to say "this window", so with no review open it splits. An embedder
 --- handing a review off from its own buffer already has a window and wants that
 --- one, not a new one and not the rest of the tab closed to compensate.
@@ -1002,9 +992,6 @@ function M.open_review(spec, opts)
   })
 end
 
---- Primary `:Diff` command handler. Routes `:Diff review ...` to the review
---- surface and everything else to the current-file diff, threading the
---- `:vertical` modifier through to generated layouts.
 ---@param args? string|string[]
 ---@param vertical? boolean
 ---@return integer?
@@ -1017,17 +1004,6 @@ function M.diff_command(args, vertical)
       remainder = vim.list_slice(args, 2)
     else
       sub, remainder = args:match('^%s*(%S+)%s*(.*)$')
-    end
-    if sub == 'review' then
-      if require('diffs-collection.config').get_review() == false then
-        notify('repository review is disabled', vim.log.levels.WARN)
-        return
-      end
-      return M.review_command(
-        remainder ~= '' and remainder or nil,
-        vertical,
-        { warn_vertical_split = vertical }
-      )
     end
     if sub == 'files' then
       return M.diff_files_command(remainder ~= '' and remainder or nil, vertical)
@@ -2488,10 +2464,7 @@ M.complete_diff_command = complete_diff_command
 ---@param cursorpos integer
 ---@return string[]
 function M.complete_review_command(arglead, cmdline, cursorpos)
-  return complete_review_args(
-    arglead,
-    args_context(command_arg_tokens(arglead, cmdline, cursorpos))
-  )
+  return complete_review_args(arglead, completion_context(arglead, cmdline, cursorpos))
 end
 
 M._test = {
