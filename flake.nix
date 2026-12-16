@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     systems.url = "github:nix-systems/default";
     diffs-src = {
-      url = "github:barrettruth/diffs.nvim/9c408315f1ae70c26e21541df6e216b8946fe46e";
+      url = "github:barrettruth/diffs.nvim/b017363a5799e80fbe8c3cb9ec35eb5cfc596bfa";
       flake = false;
     };
   };
