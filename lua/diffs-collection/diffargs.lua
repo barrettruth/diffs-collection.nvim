@@ -67,7 +67,7 @@ end
 --- Parse a single `:Diff` object into its left endpoint, optional explicit
 --- path, and whether the right endpoint should be pinned to the worktree.
 --- Recognizable Fugitive forms that are intentionally unsupported are rejected
---- with specific messages (see |diffs.nvim-diff-objects|).
+--- with specific messages (see |diffs-collection-commands|).
 ---@param object string
 ---@return diffs_collection.DiffParsedObject?, string?
 local function parse_object(object)

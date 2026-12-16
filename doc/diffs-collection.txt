@@ -155,10 +155,21 @@ MAPPINGS AND EVENTS                          *diffs-collection-mappings*
 <Plug>(diffs-diff-vertical)           Open a vertical comparison.
 <Plug>(diffs-refresh)                Refresh the current generated view.
 <Plug>(diffs-diff-open-source)       Open the worktree source at the cursor.
+<Plug>(diffs-review-open-split)      Open the selected file in a split.
 <Plug>(diffs-review-toggle-layout)   Toggle the review layout.
 <Plug>(diffs-review-next-file)       Select the next review file.
 <Plug>(diffs-review-prev-file)       Select the previous review file.
 <Plug>(diffs-review-select-file)     Select a review file.
+
+In generated views, q closes the view, CTRL-L refreshes it, and <CR> opens
+the source file when available. See |diffs-collection-actions| for hunk keys.
+
+In reviews, gs toggles the layout. In split reviews, ]f and ]q select the next
+file. The keys [f and [q select the previous file. Use gO to select a file
+from a list.
+
+With file comparisons enabled, use du or dU in Fugitive status buffers to
+open a horizontal or vertical comparison.
 
 Conflict mappings use <Plug>(diffs-conflict-{action}). Generated merge mappings
 use <Plug>(diffs-merge-{action}). Actions: ours, theirs, both, none, next, prev.
