@@ -123,9 +123,9 @@ if diff_enabled or review_enabled then
         number = vim.wo[win].number,
         relativenumber = vim.wo[win].relativenumber,
       }
-      vim.wo[win].statuscolumn = ''
-      vim.wo[win].number = false
-      vim.wo[win].relativenumber = false
+      vim.wo[win][0].statuscolumn = ''
+      vim.wo[win][0].number = false
+      vim.wo[win][0].relativenumber = false
     end,
   })
   vim.api.nvim_create_autocmd('BufWinLeave', {
