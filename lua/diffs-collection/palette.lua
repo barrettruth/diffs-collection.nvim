@@ -17,6 +17,7 @@ local function apply()
     DiffsDeleteRailNr = { fg = del_fg, bg = delete.bg, nocombine = true },
     DiffsAddBar = { fg = add_fg, bg = add.bg },
     DiffsDeleteBar = { fg = del_fg, bg = delete.bg },
+    DiffsFileMeta = { fg = normal.fg, ctermfg = normal.ctermfg, nocombine = true },
     DiffsAddCount = { fg = add_fg },
     DiffsDeleteCount = { fg = del_fg },
   }) do

@@ -743,12 +743,28 @@ local highlight_quickfix = vim.schedule_wrap(function(bufnr)
   local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
   for row, item in ipairs(qf.items) do
     local data = item_diffs_data(item)
-    if data and data.kind == 'file' and lines[row] then
-      local offset = #lines[row] - #item.text
+    if
+      data
+      and data.kind == 'file'
+      and type(data.file) == 'string'
+      and vim.startswith(item.module or '', data.file)
+      and lines[row] == item.module .. ' ' .. item.text
+    then
+      local offset = #item.module + 1
+      vim.api.nvim_buf_set_extmark(bufnr, quickfix_ns, row - 1, 0, {
+        end_col = #data.file,
+        hl_group = 'qfFileName',
+      })
+      vim.api.nvim_buf_set_extmark(bufnr, quickfix_ns, row - 1, #data.file, {
+        end_col = #lines[row],
+        hl_group = 'DiffsFileMeta',
+        priority = 100,
+      })
       for first, count, last in item.text:gmatch('()([+-]%d+)()') do
         vim.api.nvim_buf_set_extmark(bufnr, quickfix_ns, row - 1, offset + first - 1, {
           end_col = offset + last - 1,
           hl_group = count:sub(1, 1) == '+' and 'DiffsAddCount' or 'DiffsDeleteCount',
+          priority = 101,
         })
       end
     end
