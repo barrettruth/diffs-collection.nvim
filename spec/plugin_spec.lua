@@ -85,4 +85,56 @@ describe('collection commands', function()
       'vim.fn.delete(path)',
     })
   end)
+
+  it('reopens a saved review in a fresh editor outside its repository', function()
+    local repo = vim.fn.resolve(vim.fn.tempname()) .. ' & repo'
+    local session = vim.fn.tempname()
+    assert.are.equal(0, vim.system({ 'git', 'init', '-q', repo }):wait().code)
+    assert.are.equal(
+      0,
+      vim
+        .system({
+          'git',
+          '-C',
+          repo,
+          '-c',
+          'user.name=Test',
+          '-c',
+          'user.email=test@example.com',
+          '-c',
+          'commit.gpgsign=false',
+          'commit',
+          '--allow-empty',
+          '-qm',
+          'base',
+        })
+        :wait().code
+    )
+    assert.are.equal(0, vim.system({ 'git', '-C', repo, 'branch', 'topic/base&ref' }):wait().code)
+    vim.fn.writefile({ 'before restart' }, repo .. '/file.txt')
+    assert.are.equal(0, vim.system({ 'git', '-C', repo, 'add', 'file.txt' }):wait().code)
+    child({
+      'vim.g.diffs_review = {}',
+      "vim.cmd('runtime plugin/diffs-collection.lua')",
+      ('vim.cmd.cd(%q)'):format(repo),
+      "vim.opt.sessionoptions:remove('curdir')",
+      "vim.cmd('Review ++layout=stacked ++nountracked topic/base&ref')",
+      ('vim.cmd.mksession(%q)'):format(session),
+    })
+    vim.fn.writefile({ 'after restart' }, repo .. '/file.txt')
+    vim.fn.writefile({ 'omit this file' }, repo .. '/untracked.txt')
+    child({
+      'vim.g.diffs_review = {}',
+      "vim.cmd('runtime plugin/diffs-collection.lua')",
+      ('vim.cmd.source(%q)'):format(session),
+      ('assert(vim.b.diffs_source.repo_root == %q)'):format(repo),
+      "assert(vim.b.diffs_source.review.base == 'topic/base&ref')",
+      "assert(vim.b.diffs_review.layout == 'stacked')",
+      'assert(vim.b.diffs_source.review.untracked == false)',
+      "local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\\n')",
+      "assert(text:find('+after restart', 1, true), text)",
+      "assert(not text:find('untracked.txt', 1, true), text)",
+      'assert(#vim.fn.getqflist() > 0)',
+    })
+  end)
 end)

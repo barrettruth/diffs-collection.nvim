@@ -2353,6 +2353,12 @@ function M.read_buffer(bufnr, opts)
     return
   end
 
+  if not source and config.get_review() then
+    source = review.restore_buffer(bufnr, name)
+    if source then
+      opts.quickfix = true
+    end
+  end
   if not source then
     notify('cannot reload diffs:// buffer without diffs_source metadata', vim.log.levels.WARN)
     return

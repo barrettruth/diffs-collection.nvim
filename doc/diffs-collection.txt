@@ -93,6 +93,9 @@ the old and new content in separate panes.
     Use A..B or A B to compare two revisions directly. Use A...B to compare
     the merge base with B. These forms exclude untracked files.
 
+    Restoring a |:mksession| session reopens unified and stacked reviews in
+    their original repository. The diff is read again from Git.
+
     If you defined a :Review command, rename it before loading the collection.
     The collection preserves existing commands. To exclude untracked files
     with a separate command, use: >vim

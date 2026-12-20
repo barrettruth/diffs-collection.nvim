@@ -577,9 +577,57 @@ function M.stored_review_spec(normalized)
 end
 
 ---@param review diffs_collection.NormalizedReview
+---@param layout diffs_collection.ReviewMapLayout
 ---@return string
-function M.buffer_name(review)
-  return 'diffs://review:' .. review.display
+local function buffer_name(review, layout)
+  local args = vim.tbl_map(function(arg)
+    return vim.uri_encode(arg, 'rfc2396')
+  end, review.args or { review.display })
+  return ('diffs://review%s?%s&%s&%s'):format(
+    vim.uri_from_fname(review.repo_root):sub(#'file://' + 1),
+    layout,
+    review.untracked and 'all' or 'tracked',
+    table.concat(args, '&')
+  )
+end
+
+local function review_vars(review, layout)
+  return {
+    diffs_review_base = review.base,
+    diffs_review_target = review.target,
+    diffs_review_mode = review.mode,
+    diffs_review_untracked = review.untracked,
+    diffs_review = { display = review.display, layout = layout },
+  }
+end
+
+function M.restore_buffer(bufnr, name)
+  local path, layout, files, query = name:match('^diffs://review(/[^?]*)%?(%a+)&(%a+)&(.+)$')
+  if
+    not path
+    or (layout ~= 'unified' and layout ~= 'stacked')
+    or (files ~= 'all' and files ~= 'tracked')
+  then
+    return
+  end
+  local args = vim.tbl_map(vim.uri_decode, vim.split(query, '&', { plain = true }))
+  if vim.tbl_contains(args, '') or name:find('%00', 1, true) then
+    return
+  end
+  local spec = #args == 1 and M.parse_arg(args[1]) or { args = args }
+  spec.untracked = files == 'all'
+  local review = M.normalize(spec, vim.uri_to_fname('file://' .. path))
+  if not review then
+    return
+  end
+  local source = generated.review_source(review.repo_root, M.stored_review_spec(review))
+  generated.set_source(bufnr, source)
+  generated.set_repo_root(bufnr, review.repo_root)
+  for key, value in pairs(review_vars(review, layout)) do
+    generated.set_var(bufnr, key, value)
+  end
+  generated.set_var(bufnr, 'diffs_rail_style', layout == 'stacked' and 'single' or 'dual')
+  return source
 end
 
 ---@param repo_root? string
@@ -651,9 +699,10 @@ function M.open(spec, deps)
     return nil
   end
 
-  local target_name = M.buffer_name(review)
+  local review_layout = deps.review_layout or 'unified'
+  local target_name = buffer_name(review, review_layout)
   local existing_buf = vim.fn.bufnr(target_name)
-  if existing_buf ~= -1 then
+  if existing_buf ~= -1 and vim.api.nvim_buf_get_name(existing_buf) == target_name then
     pcall(vim.api.nvim_buf_delete, existing_buf, { force = true })
   end
 
@@ -667,20 +716,13 @@ function M.open(spec, deps)
     return nil
   end
 
-  local review_layout = deps.review_layout or 'unified'
   local diff_buf = deps.create_generated_diff_buffer({
     name = target_name,
     lines = result,
     repo_root = review.repo_root,
     source = generated.review_source(review.repo_root, M.stored_review_spec(review)),
     rail_style = deps.rail_style,
-    vars = {
-      diffs_review_base = review.base,
-      diffs_review_target = review.target,
-      diffs_review_mode = review.mode,
-      diffs_review_untracked = review.untracked,
-      diffs_review = { display = review.display, layout = review_layout },
-    },
+    vars = review_vars(review, review_layout),
   })
 
   if deps.setup_review_map_buffer then

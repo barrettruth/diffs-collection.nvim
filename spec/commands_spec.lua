@@ -2706,7 +2706,7 @@ describe('commands', function()
               repo = '/tmp/repo',
             })
           end,
-          buffer_name = 'diffs://review:origin/main...refs/forge/pr/42',
+          buffer_name = 'diffs://review/tmp/repo?unified&all&origin%2fmain...refs%2fforge%2fpr%2f42',
           source = {
             version = 1,
             kind = 'review',
@@ -3014,7 +3014,7 @@ describe('commands', function()
         '--',
       }, captured_cmd)
       assert.are.equal(
-        'diffs://review:origin/main...refs/forge/pr/42',
+        'diffs://review/tmp/repo?unified&all&origin%2fmain...refs%2fforge%2fpr%2f42',
         vim.api.nvim_buf_get_name(bufnr)
       )
       assert.are.equal('origin/main', vim.api.nvim_buf_get_var(bufnr, 'diffs_review_base'))
@@ -3064,7 +3064,10 @@ describe('commands', function()
 
       local first_attach = attach_records[1]
       assert.is_not_nil(first_attach)
-      assert.are.equal('diffs://review:review-base...review-topic', first_attach.name)
+      assert.are.equal(
+        'diffs://review' .. repo.repo_root .. '?unified&all&review-base...review-topic',
+        first_attach.name
+      )
       assert.is_number(first_attach.rail_width)
       assert.is_true(first_attach.rail_width > 0)
       assert.is_number(first_attach.hunk_count)
@@ -3214,7 +3217,10 @@ describe('commands', function()
       local display_lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
       local text = buffer_text(bufnr)
 
-      assert.are.equal('diffs://review:' .. repo.base, vim.api.nvim_buf_get_name(bufnr))
+      assert.are.equal(
+        'diffs://review' .. repo.repo_root .. '?stacked&all&' .. repo.base,
+        vim.api.nvim_buf_get_name(bufnr)
+      )
       assert.are.equal('single', vim.api.nvim_buf_get_var(bufnr, 'diffs_rail_style'))
       assert.are.equal('single', rails.style_for_buffer(bufnr))
       assert.are.same({ display = repo.base, layout = 'stacked' }, vim.b[bufnr].diffs_review)
@@ -3255,7 +3261,7 @@ describe('commands', function()
     local function visible_review_map()
       for _, win in ipairs(main_windows()) do
         local name = vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win))
-        if name:match('^diffs://review:') then
+        if name:match('^diffs://review/') then
           return win
         end
       end
