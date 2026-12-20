@@ -2354,7 +2354,9 @@ function M.read_buffer(bufnr, opts)
   end
 
   if not source then
-    notify('cannot reload diffs:// buffer without diffs_source metadata', vim.log.levels.WARN)
+    if vim.g.SessionLoad ~= 1 then
+      notify('cannot reload diffs:// buffer without diffs_source metadata', vim.log.levels.WARN)
+    end
     return
   end
 

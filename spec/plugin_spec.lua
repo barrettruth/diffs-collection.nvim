@@ -85,4 +85,85 @@ describe('collection commands', function()
       'vim.fn.delete(path)',
     })
   end)
+
+  it('discards stale session views without closing ordinary splits', function()
+    local repo = vim.fn.tempname()
+    local session = vim.fn.tempname()
+    assert.are.equal(0, vim.system({ 'git', 'init', '-q', repo }):wait().code)
+    assert.are.equal(
+      0,
+      vim
+        .system({
+          'git',
+          '-C',
+          repo,
+          '-c',
+          'user.name=Test',
+          '-c',
+          'user.email=test@example.com',
+          '-c',
+          'commit.gpgsign=false',
+          'commit',
+          '--allow-empty',
+          '-qm',
+          'base',
+        })
+        :wait().code
+    )
+    vim.fn.writefile({ 'one' }, repo .. '/one')
+    vim.fn.writefile({ 'two' }, repo .. '/two')
+    child({
+      'vim.g.diffs_review = {}',
+      "vim.cmd('runtime plugin/diffs-collection.lua')",
+      ('vim.cmd.cd(%q)'):format(repo),
+      "vim.cmd('edit one | vsplit two | Review HEAD')",
+      'local review = vim.api.nvim_get_current_buf()',
+      'vim.cmd.tabnew()',
+      'vim.api.nvim_win_set_buf(0, review)',
+      "vim.cmd('badd diffs://review:old')",
+      ('vim.cmd.mksession(%q)'):format(session),
+      "assert(vim.api.nvim_get_current_buf() == review and vim.b.diffs_source.kind == 'review')",
+      'assert(#vim.api.nvim_list_tabpages() == 2)',
+    })
+    child({
+      'vim.g.diffs_review = {}',
+      "vim.cmd('runtime plugin/diffs-collection.lua')",
+      ('vim.cmd.source(%q)'):format(session),
+      'assert(vim.wait(1000, function()',
+      '  for _, buf in ipairs(vim.api.nvim_list_bufs()) do',
+      "    if vim.api.nvim_buf_get_name(buf):match('^diffs://') then return false end",
+      '  end',
+      '  return true',
+      'end))',
+      'assert(#vim.api.nvim_list_tabpages() == 1)',
+      "assert(vim.fn.winnr('$') == 2)",
+      'local names = { vim.fn.bufname(vim.fn.winbufnr(1)), vim.fn.bufname(vim.fn.winbufnr(2)) }',
+      'table.sort(names)',
+      "assert(vim.deep_equal(names, { 'one', 'two' }), vim.inspect(names))",
+      "assert(not vim.fn.execute('messages'):find('without diffs_source metadata', 1, true))",
+      "vim.cmd('Review HEAD')",
+      "assert(vim.b.diffs_source.kind == 'review')",
+    })
+  end)
+
+  it('keeps a comparison repopulated by a session hook', function()
+    child({
+      'vim.g.diffs_diff = {}',
+      "vim.cmd('runtime plugin/diffs-collection.lua')",
+      "vim.cmd('file diffs://review:custom')",
+      'local session = vim.fn.tempname()',
+      'vim.cmd.mksession(session)',
+      'vim.cmd.bwipeout()',
+      "vim.api.nvim_create_autocmd('SessionLoadPost', { once = true, callback = function()",
+      "  local buf = vim.fn.bufnr('diffs://review:custom')",
+      "  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { 'restored content' })",
+      '  vim.bo[buf].modified = false',
+      'end })',
+      'vim.cmd.source(session)',
+      'local done = false',
+      'vim.schedule(function() done = true end)',
+      'assert(vim.wait(1000, function() return done end))',
+      "assert(vim.api.nvim_get_current_line() == 'restored content')",
+    })
+  end)
 end)

@@ -149,16 +149,60 @@ if diff_enabled or review_enabled then
       inherited_options[tonumber(args.match)] = nil
     end,
   })
-  vim.api.nvim_create_autocmd('BufReadCmd', {
+  local session_views = {}
+  local function discard_placeholder(buf, name)
+    if not vim.api.nvim_buf_is_valid(buf) or vim.api.nvim_buf_get_name(buf) ~= name then
+      return
+    end
+    local lines = vim.api.nvim_buf_get_lines(buf, 0, 2, false)
+    if vim.bo[buf].modified or #lines > 1 or (lines[1] or '') ~= '' then
+      return
+    end
+    local source, err = require('diffs-collection.generated').source(buf)
+    if source or err then
+      return
+    end
+    for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+      if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == buf then
+        pcall(vim.api.nvim_win_close, win, false)
+      end
+    end
+    if vim.api.nvim_buf_is_valid(buf) then
+      vim.api.nvim_buf_delete(buf, {})
+    end
+  end
+
+  vim.api.nvim_create_autocmd({ 'BufAdd', 'BufReadCmd' }, {
     group = group,
     pattern = 'diffs://*',
     callback = function(args)
+      if vim.g.SessionLoad == 1 then
+        session_views[args.buf] = args.match
+      end
+      if args.event ~= 'BufReadCmd' then
+        return
+      end
       vim.cmd(
         ('lockmarks lua require("diffs-collection.commands").read_buffer(%d, { quickfix = %s })'):format(
           args.buf,
           tostring(vim.b[args.buf].diffs_source ~= nil)
         )
       )
+    end,
+  })
+  vim.api.nvim_create_autocmd('SessionLoadPost', {
+    group = group,
+    callback = function()
+      if not next(session_views) then
+        return
+      end
+      local views = session_views
+      session_views = {}
+      vim.schedule(function()
+        for buf, name in pairs(views) do
+          discard_placeholder(buf, name)
+        end
+      end)
     end,
   })
   vim.api.nvim_create_autocmd('OptionSet', {
