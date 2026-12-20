@@ -102,12 +102,11 @@ the old and new content in separate panes.
 GENERATED VIEWS                              *diffs-collection-views*
 
 CTRL-L refreshes the current generated view from its comparison sources. :edit
-also refreshes it. Named files read disk content. Buffer comparisons retain the
-source buffer, including unsaved edits.
+also refreshes it. Buffer comparisons retain the source buffer, including
+unsaved edits.
 
-Saving a session leaves open views alone. When a session reopens in a fresh
-Neovim, the collection discards generated views whose comparison sources are
-gone. Use |:Review| or |:Diff| to start a new comparison.
+When a session reopens in a fresh Neovim, the collection discards generated
+views such as commit reviews and side-by-side file comparisons.
 
 Files and hunks                              *diffs-collection-lists*
 
