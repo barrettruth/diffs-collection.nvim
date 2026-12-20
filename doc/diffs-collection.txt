@@ -105,6 +105,10 @@ CTRL-L refreshes the current generated view from its comparison sources. :edit
 also refreshes it. Named files read disk content. Buffer comparisons retain the
 source buffer, including unsaved edits.
 
+Saving a session leaves open views alone. When a session reopens in a fresh
+Neovim, the collection discards generated views whose comparison sources are
+gone. Use |:Review| or |:Diff| to start a new comparison.
+
 Files and hunks                              *diffs-collection-lists*
 
 In unified and stacked reviews, use |:copen| to see the file list. Press <CR>
