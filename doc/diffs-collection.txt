@@ -103,8 +103,8 @@ GENERATED VIEWS                              *diffs-collection-views*
 
 CTRL-L refreshes the current generated view from its comparison sources. :edit
 also refreshes it. Buffer comparisons retain the source buffer, including
-unsaved edits. On Neovim builds with shared file watchers, Git comparisons
-refresh automatically when the working tree, index, or branch changes.
+unsaved edits. On Neovim >= 0.13, :Diff and :Review refresh Git comparisons
+when the working tree, index, or branch changes.
 
 When a session reopens in a fresh Neovim, the collection discards generated
 views such as commit reviews and side-by-side file comparisons.
