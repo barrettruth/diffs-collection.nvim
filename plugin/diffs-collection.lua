@@ -78,6 +78,69 @@ end
 
 if diff_enabled or review_enabled then
   local group = vim.api.nvim_create_augroup('diffs_collection_views', { clear = true })
+  local watching = {}
+
+  local function watch(buf)
+    local source = vim.b[buf].diffs_source
+    if watching[buf] or not source or not source.repo_root or source.side == 'left' then
+      return
+    end
+
+    local dir, heads = unpack(vim.fn.systemlist({
+      'git',
+      '-C',
+      source.repo_root,
+      'rev-parse',
+      '--path-format=absolute',
+      '--git-dir',
+      '--git-path',
+      'refs/heads',
+    }))
+    if vim.v.shell_error ~= 0 then
+      return
+    end
+
+    local pending
+    local function refresh()
+      pending = nil
+      local win = watching[buf] and vim.fn.win_findbuf(buf)[1]
+      if not win then
+        return
+      end
+
+      local src = source.worktree_buf
+      if src and vim.api.nvim_buf_is_loaded(src) and not vim.bo[src].modified then
+        vim.cmd('checktime ' .. src)
+      end
+      vim.api.nvim_win_call(win, function()
+        local view = vim.fn.winsaveview()
+        commands().read_buffer(buf, { quickfix = false })
+        vim.fn.winrestview(view)
+      end)
+    end
+
+    local stop = vim._watch.watchdirs({
+      { path = source.repo_root },
+      { path = dir, pattern = '**/{HEAD,index,packed-refs}' },
+      { path = heads },
+    }, {
+      debounce = 50,
+      exclude_pattern = { '**/.git', '**/.git/{logs,modules,objects,refs,worktrees}' },
+    }, function()
+      pending = pending or vim.defer_fn(refresh, 50)
+    end)
+
+    watching[buf] = true
+    vim.api.nvim_create_autocmd('BufUnload', {
+      buffer = buf,
+      once = true,
+      callback = function()
+        stop()
+        watching[buf] = nil
+      end,
+    })
+  end
+
   local window_options = {}
   local inherited_options = {}
   vim.api.nvim_create_autocmd('WinNew', {
@@ -114,6 +177,9 @@ if diff_enabled or review_enabled then
     group = group,
     pattern = 'diffs://*',
     callback = function(args)
+      if vim._watch and vim._watch.active then
+        watch(args.buf)
+      end
       if vim.api.nvim_buf_get_name(args.buf):match('^diffs://split:') then
         return
       end

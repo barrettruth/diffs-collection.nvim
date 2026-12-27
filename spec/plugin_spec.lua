@@ -86,6 +86,35 @@ describe('collection commands', function()
     })
   end)
 
+  it('refreshes Git comparisons without replacing the quickfix list', function()
+    child({
+      'vim.g.diffs_diff = {}',
+      "vim.cmd('runtime plugin/diffs-collection.lua')",
+      'local repo = vim.fn.tempname()',
+      "assert(vim.system({ 'git', 'init', '-q', repo }):wait().code == 0)",
+      'vim.cmd.cd(repo)',
+      "vim.fn.writefile({ 'base' }, 'file.txt')",
+      "assert(vim.system({ 'git', 'add', 'file.txt' }):wait().code == 0)",
+      "vim.fn.writefile({ 'changed' }, 'file.txt')",
+      "vim.cmd('edit file.txt')",
+      'local src = vim.api.nvim_get_current_buf()',
+      "vim.cmd('Diff')",
+      'local buf = vim.api.nvim_get_current_buf()',
+      "vim.fn.setqflist({}, ' ', { title = 'build' })",
+      "vim.fn.writefile({ 'external' }, 'file.txt')",
+      'if not (vim._watch and vim._watch.active) then',
+      "  vim.cmd('checktime ' .. src)",
+      "  vim.cmd('edit')",
+      'end',
+      'assert(vim.wait(2000, function()',
+      "  return table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false)):find('+external', 1, true)",
+      'end))',
+      "assert(vim.fn.getqflist({ title = 1 }).title == 'build')",
+      'vim.api.nvim_buf_delete(buf, {})',
+      "vim.fn.delete(repo, 'rf')",
+    })
+  end)
+
   it('discards stale session views without closing ordinary splits', function()
     local repo = vim.fn.tempname()
     local session = vim.fn.tempname()
